@@ -1,129 +1,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Will You Be My Girlfriend?</title>
 <style>
-body {
-  margin: 0;
-  font-family: 'Arial', sans-serif;
-  background: linear-gradient(135deg,#ffdde1,#fcb6ce);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  height:100vh;
-}
-.container {
-  text-align:center;
-  background: rgba(255,255,255,0.95);
-  padding:2rem 3rem;
-  border-radius:1rem;
-  box-shadow:0 10px 30px rgba(0,0,0,0.2);
-}
-h1 {
-  font-size:2rem;
-  color:#ff3c78;
-  margin-bottom:2rem;
-}
-button {
-  padding:1rem 2rem;
-  margin:0.5rem;
-  border-radius:0.5rem;
-  border:none;
-  font-size:1.2rem;
-  cursor:pointer;
-  background:#ff6f91;
-  color:white;
-  transition:transform 0.3s, background 0.3s;
-}
-button:hover {
-  transform: scale(1.1);
-  background:#ff3c78;
-}
-/* Pop-up */
-.popup {
-  position: fixed;
-  top:0; left:0;
-  width:100%; height:100%;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  background: rgba(0,0,0,0.5);
-  visibility:hidden;
-  opacity:0;
-  transition: opacity 0.3s ease;
-}
-.popup.active {
-  visibility: visible;
-  opacity:1;
-}
-.popup-content {
-  background:white;
-  padding:2rem 3rem;
-  border-radius:1rem;
-  text-align:center;
-  box-shadow:0 8px 20px rgba(0,0,0,0.3);
-}
-.popup-content h2 {
-  margin-bottom:1.5rem;
-  color:#ff3c78;
-}
+  :root{
+    --pink:#ff6f91;
+    --pink-dark:#ff3c78;
+    --bg1:#ffdde1;
+    --bg2:#fcb6ce;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .card{
+    width:100%;
+    max-width:520px;
+    background:var(--card);
+    border-radius:14px;
+    padding:28px;
+    box-shadow:0 18px 50px rgba(0,0,0,0.12);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  h1{
+    margin:0 0 18px;
+    color:var(--pink-dark);
+    font-size:1.6rem;
+    letter-spacing:0.2px;
+  }
+
+  p.lead{
+    margin:0 0 18px;
+    color:#444;
+  }
+
+  .btn{
+    display:inline-block;
+    padding:12px 20px;
+    margin:8px;
+    border-radius:10px;
+    border:none;
+    background:var(--pink);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    transition: transform .18s ease, background .18s ease;
+    font-size:1rem;
+  }
+  .btn:hover{ transform:translateY(-4px); background:var(--pink-dark); }
+
+  .btn.ghost{
+    background:white;
+    color:var(--pink-dark);
+    border:1px solid #ffd7e0;
+  }
+
+  /* Popup overlay */
+  .overlay{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,0.45);
+    visibility:hidden;
+    opacity:0;
+    transition:opacity .2s ease, visibility .2s;
+    z-index:40;
+  }
+  .overlay.active{ visibility:visible; opacity:1; }
+
+  .modal{
+    background:white;
+    border-radius:12px;
+    padding:22px;
+    width:92%;
+    max-width:420px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.18);
+    text-align:center;
+  }
+  .modal h2{ margin:0 0 12px; color:var(--pink-dark); font-size:1.2rem }
+  .modal p{ margin:0 0 14px; color:#444 }
+
+  /* Signup form */
+  .signup{
+    text-align:left;
+    margin-top:12px;
+  }
+  .form-row{ display:flex; gap:10px; margin-bottom:10px; }
+  .form-row input, .form-row textarea {
+    flex:1;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #eee;
+    font-size:0.95rem;
+  }
+  .small{
+    font-size:0.85rem;
+    color:#666;
+    margin-top:6px;
+  }
+
+  /* cute badge after signup */
+  .badge{
+    display:inline-block;
+    margin-top:12px;
+    padding:8px 12px;
+    background:linear-gradient(90deg,#fff2f6,#ffe6ec);
+    border-radius:999px;
+    border:1px solid #ffdbe6;
+    color:var(--pink-dark);
+    font-weight:700;
+  }
+
+  /* hearts */
+  .heart{
+    position:absolute;
+    width:18px;height:18px;
+    background:var(--pink);
+    transform:rotate(-45deg);
+    border-radius:3px;
+    opacity:0;
+    pointer-events:none;
+  }
+  .heart:before, .heart:after{
+    content:"";
+    position:absolute;
+    width:18px;height:18px;
+    background:var(--pink);
+    border-radius:50%;
+  }
+  .heart:before{ top:-9px; left:0; }
+  .heart:after{ left:9px; top:0; }
+
+  @keyframes floatUp {
+    0%{ transform:translate(-50%,0) scale(.6) rotate(-45deg); opacity:1; }
+    100%{ transform:translate(-50%,-260px) scale(1.15) rotate(-45deg); opacity:0; }
+  }
+
+  /* playful move for "gold digger" */
+  .shake {
+    animation: shake .5s linear;
+  }
+  @keyframes shake {
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(6px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(4px); }
+    100%{ transform:translateX(0); }
+  }
+
+  /* responsive */
+  @media (max-width:560px){
+    .card{ padding:20px; }
+    .btn{ font-size:0.95rem; padding:11px 16px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <h1>Will you be my girlfriend? 💖</h1>
-  <button id="firstYes">Yes</button>
-  <button id="firstNo">No</button>
-</div>
-
-<div class="popup" id="popup">
-  <div class="popup-content">
-    <h2 id="popupMessage"></h2>
-    <div id="popupButtons"></div>
+  <div class="card" id="cardMain">
+    <h1>Will you be my girlfriend? 💖</h1>
+    <p class="lead">Answer honestly — I promise good vibes only.</p>
+    <div>
+      <button class="btn" id="firstYes">Yes</button>
+      <button class="btn ghost" id="firstNo">No</button>
+    </div>
   </div>
-</div>
+
+  <!-- Overlay modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <h2 id="modalTitle">Title</h2>
+      <p id="modalText"></p>
+      <div id="modalButtons"></div>
+
+      <!-- signup container (hidden until needed) -->
+      <div id="signupWrap" style="display:none; margin-top:10px;">
+        <div class="signup">
+          <label style="font-weight:700; color:#333">Sign up as his gf</label>
+          <div class="form-row">
+            <input type="text" id="gfName" placeholder="Your name (what I should call you)" />
+          </div>
+          <div class="form-row">
+            <input type="text" id="gfNick" placeholder="Nickname (optional)" />
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn" id="submitSignup">Sign up</button>
+            <button class="btn ghost" id="cancelSignup">Cancel</button>
+          </div>
+          <div class="small">This signup is local — nothing is sent anywhere. It's just for fun.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
 
 <script>
-const firstYes = document.getElementById('firstYes');
-const firstNo = document.getElementById('firstNo');
-const popup = document.getElementById('popup');
-const popupMessage = document.getElementById('popupMessage');
-const popupButtons = document.getElementById('popupButtons');
+  // elements
+  const firstYes = document.getElementById('firstYes');
+  const firstNo = document.getElementById('firstNo');
+  const overlay = document.getElementById('overlay');
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalText = document.getElementById('modalText');
+  const modalButtons = document.getElementById('modalButtons');
+  const signupWrap = document.getElementById('signupWrap');
 
-function showPopup(message, buttonsHtml) {
-  popupMessage.textContent = message;
-  popupButtons.innerHTML = buttonsHtml;
-  popup.classList.add('active');
-}
+  // signup form elements
+  const gfName = document.getElementById('gfName');
+  const gfNick = document.getElementById('gfNick');
+  const submitSignup = document.getElementById('submitSignup');
+  const cancelSignup = document.getElementById('cancelSignup');
 
-function closePopup() {
-  popup.classList.remove('active');
-}
+  // helper to show modal with buttons
+  function showModal(title, text, buttonsHtml){
+    modalTitle.textContent = title;
+    modalText.textContent = text;
+    modalButtons.innerHTML = buttonsHtml;
+    signupWrap.style.display = 'none';
+    overlay.classList.add('active');
+    attachModalButtonHandlers();
+  }
 
-// First Yes button
-firstYes.addEventListener('click', () => {
-  showPopup("Hope say you no go bill me 😏", `<button id="billYes">Yes</button> <button id="billNo">No</button>`);
+  function closeModal(){
+    overlay.classList.remove('active');
+    // clear signup inputs
+    gfName.value = '';
+    gfNick.value = '';
+  }
 
-  document.getElementById('billYes').addEventListener('click', () => {
-    showPopup("You are welcome to my life 💖", `<button id="closeBtn">Close</button>`);
-    document.getElementById('closeBtn').addEventListener('click', closePopup);
+  // attach handlers to whatever buttons are in modalButtons
+  function attachModalButtonHandlers(){
+    // find buttons by id if they exist
+    const btnA = document.getElementById('btnA');
+    const btnB = document.getElementById('btnB');
+    const btnClose = document.getElementById('btnClose');
+
+    if(btnA){
+      btnA.addEventListener('click', () => {
+        // contexts:
+        // for the second step after firstYes, btnA = "No (I no go bill u)" per user's mapping
+        if(btnA.dataset.action === 'no-bill'){
+          // she chose: I no go bill u -> welcome & show signup
+          showModal("I no go bill u", "You are welcome to my life 💖", `<button class="btn" id="btnClose">Close</button>`);
+          // show signup area below by toggling after a tiny delay so it appears
+          setTimeout(() => {
+            signupWrap.style.display = 'block';
+            // append signup area inside modal
+            if(!document.getElementById('signupWrapInserted')){
+              signupWrap.id = 'signupWrapInserted';
+            }
+            // add handlers for signup buttons
+            attachSignupHandlers();
+          }, 180);
+        }
+      });
+    }
+
+    if(btnB){
+      btnB.addEventListener('click', () => {
+        // for second step after firstYes, btnB = "Yes (she will bill me)" per user's mapping
+        if(btnB.dataset.action === 'will-bill'){
+          // show gold digger message with playful shake
+          modal.classList.add('shake');
+          showModal("She will bill me", "Dey go na gold digger 😅", `<button class="btn" id="btnClose">Close</button>`);
+          setTimeout(()=> modal.classList.remove('shake'), 600);
+        }
+      });
+    }
+
+    if(btnClose){
+      btnClose.addEventListener('click', closeModal);
+    }
+  }
+
+  // Step 1: user clicks firstYes or firstNo
+  firstYes.addEventListener('click', () => {
+    // show second question (Hope say you no go bill me) with two buttons
+    showModal("Hope say you no go bill me 😏", "Please choose:", `
+      <button class="btn" id="btnA" data-action="no-bill">No (I no go bill you)</button>
+      <button class="btn ghost" id="btnB" data-action="will-bill">Yes (I will bill you)</button>
+    `);
   });
 
-  document.getElementById('billNo').addEventListener('click', () => {
-    showPopup("Dey go na gold digger 😅", `<button id="closeBtn">Close</button>`);
-    document.getElementById('closeBtn').addEventListener('click', closePopup);
+  firstNo.addEventListener('click', () => {
+    showModal("They go naw 😢", "It's ok — thank you for your honesty.", `<button class="btn" id="btnClose">Close</button>`);
   });
-});
 
-// First No button
-firstNo.addEventListener('click', () => {
-  showPopup("They go naw 😢", `<button id="closeBtn">Close</button>`);
-  document.getElementById('closeBtn').addEventListener('click', closePopup);
-});
+  // signup handlers
+  function attachSignupHandlers(){
+    // prevent duplicate listeners
+    submitSignup.removeEventListener('click', handleSignup);
+    cancelSignup.removeEventListener('click', handleCancelSignup);
+    submitSignup.addEventListener('click', handleSignup);
+    cancelSignup.addEventListener('click', handleCancelSignup);
+  }
+
+  function handleSignup(){
+    const name = gfName.value.trim();
+    const nick = gfNick.value.trim();
+    if(!name){
+      // simple inline validation
+      alertLocal("Please enter your name to sign up.");
+      return;
+    }
+    // show success message (local only)
+    const displayName = nick || name;
+    showModal("Signed up 💌", `Welcome, <strong>${escapeHtml(displayName)}</strong> — you're officially in his life!`, `<span class="badge">GF: ${escapeHtml(displayName)}</span> <div style="margin-top:12px;"><button class="btn" id="btnClose">Close</button></div>`);
+  }
+
+  function handleCancelSignup(){
+    // close signup and show closing message
+    showModal("No problem", "Maybe another time — thank you for being honest.", `<button class="btn" id="btnClose">Close</button>`);
+  }
+
+  // local inline alert replacement (no window.alert); shows a small modal-style notice
+  function alertLocal(text){
+    // show small temporary modal message
+    const saved = modalText.textContent;
+    const savedTitle = modalTitle.textContent;
+    modalText.innerHTML = `<span style="color:#c0392b">${escapeHtml(text)}</span>`;
+    modalTitle.textContent = "Oops";
+    // show a single close button
+    modalButtons.innerHTML = `<button class="btn" id="btnClose">Close</button>`;
+    const btnClose = document.getElementById('btnClose');
+    btnClose.addEventListener('click', () => {
+      modalTitle.textContent = savedTitle;
+      modalText.textContent = saved;
+      attachModalButtonHandlers();
+    }, { once:true });
+  }
+
+  // utility to escape HTML for safe display
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"'\/]/g, function (c) {
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;'}[c]);
+    });
+  }
+
+  // close when clicking outside modal content
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay){
+      closeModal();
+    }
+  });
+
+  // initialize: nothing else
 </script>
-
 </body>
 </html>
